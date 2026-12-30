@@ -1,0 +1,48 @@
+name: Attach verified Windows build to existing draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (for example 0.15.4)"
+        required: true
+      revision:
+        description: "Full commit SHA of the two published build files"
+        required: true
+      client_sha256:
+        description: "NetDoctor.pyw SHA-256"
+        required: true
+      manifest_sha256:
+        description: "netdoctor-update.json SHA-256"
+        required: true
+
+permissions: {}
+jobs:
+  attach:
+    if: github.repository == 'MederLie/NetDoctor-Releases' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Verify the two files and attach them without publishing or replacing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          REVISION: ${{ inputs.revision }}
+          CLIENT_HASH: ${{ inputs.client_sha256 }}
+          MANIFEST_HASH: ${{ inputs.manifest_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$CLIENT_HASH" =~ ^[0-9a-f]{64}$ && "$MANIFEST_HASH" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$(gh release view "v$VERSION" --json isDraft --jq '.isDraft')" == true ]]
+          for file in NetDoctor.pyw netdoctor-update.json; do
+            gh api "repos/$GH_REPO/contents/$file?ref=$REVISION" -H 'Accept: application/vnd.github.raw+json' > "$file"
+          done
+          printf '%s  NetDoctor.pyw\n%s  netdoctor-update.json\n' "$CLIENT_HASH" "$MANIFEST_HASH" | sha256sum --check
+          jq -e --arg v "$VERSION" --arg repo "$GH_REPO" --arg sha "$CLIENT_HASH" '.version == $v and .repository == $repo and .sha256 == $sha' netdoctor-update.json
+          gh release upload "v$VERSION" NetDoctor.pyw netdoctor-update.json
