@@ -1,7 +1,7 @@
 {
   "repository": "MederLie/NetDoctor-Releases",
-  "sha256": "b769ca5afbed986461529adc9ab2ed1039317ed702aa1de31b8514b10df05dac",
-  "signature": "kNgGU4L8r8lyx+xO+BAvqAOwWELnYnTgft+Fy+TjrAAIT7qpR8ExepEPhNu2BmugeNoMdZ/sX5voAwxMK3QyXg==",
-  "size": 46635678,
-  "version": "0.15.4"
+  "sha256": "044f8253114a9ac78c0c0dc8c88bf9bb7c35e2fba0d6dff41a07110122622baa",
+  "signature": "iTH+Yc9wzFIuSRRnyTCz5QVIK46vOAQrFJ/+oKKsTFjNq8G9EssCVtxbm8sgsRwzi6mwSk/GuA+3JQlkkZdTEA==",
+  "size": 44260007,
+  "version": "0.15.5"
 }
